@@ -371,12 +371,15 @@
       var hasImage = !!cut.image;
       var visualChip = (!hasImage && cut.visual && state.project.autoVisual !== false)
         ? '<span class="cut-visual" data-role="visual" data-visual="' + esc(cut.visual.id) + '">🎨 ' + esc(cut.visual.label || '자동 비주얼') + '</span>' : '';
+      var cinemaChip = cut.cinemaPrompt
+        ? '<span class="cut-cinema" title="' + esc(cut.cinemaPrompt.slice(0, 120)) + '">🎬 시네마</span>' : '';
       return '<li class="cut-card" data-cut-index="' + i + '" data-stage="' + cut.stage + '">' +
         '<div class="cut-rail">' +
           '<span class="cut-no">0' + (i + 1) + '</span>' +
           '<span class="cut-stage">' + esc(stage.label) + '</span>' +
           '<span class="cut-sec" data-role="sec">' + cut.duration.toFixed(1) + 's</span>' +
           visualChip +
+          cinemaChip +
         '</div>' +
         '<div class="cut-body">' +
           '<label class="sr-only" for="cut-h-' + i + '">' + (i + 1) + '번 컷 제목</label>' +
@@ -1665,7 +1668,7 @@
   /* ── 탭 ───────────────────────────────────────────────── */
   function go(tab) {
     if (!tab) return;
-    var known = ['board', 'studio', 'pro', 'guide'];
+    var known = ['board', 'studio', 'cinema', 'pro', 'guide'];
     if (known.indexOf(tab) < 0) tab = 'board';
     $$('.tab').forEach(function (t) {
       var on = t.getAttribute('data-tab') === tab;
@@ -1690,6 +1693,9 @@
       refreshPreview(true);
       updateStudioFacts();
       if (window.ShortsNLE) window.ShortsNLE.refresh();
+    }
+    if (tab === 'cinema') {
+      if (window.ShortsCinema) window.ShortsCinema.enter();
     }
     if (tab === 'pro') {
       renderProviderCards();
@@ -2262,6 +2268,34 @@
     timing: autoTiming,
     voiceSync: generateVoiceSync,
     freeVoice: freeVoicePreview,
+    toast: toast,
+    cuts: function () {
+      return activeCuts().map(function (c, i) {
+        return {
+          index: i,
+          stage: c.stage,
+          headline: C.stripMarks(c.headline),
+          sub: C.stripMarks(c.sub || ''),
+          hasImage: !!c.image,
+          cinemaPrompt: c.cinemaPrompt || ''
+        };
+      });
+    },
+    /** 시네마 프롬프트를 컷에 심는다 → AI 컷 이미지가 이 프롬프트를 쓴다 */
+    setCinemaPrompt: function (index, prompt) {
+      var cut = activeCuts()[Number(index)];
+      if (!cut) return false;
+      cut.cinemaPrompt = String(prompt || '').slice(0, 600);
+      renderStoryboard();
+      queueSave();
+      return true;
+    },
+    setCutImage: function (index, dataUrl) {
+      if (typeof dataUrl !== 'string' || dataUrl.slice(0, 11) !== 'data:image/') return false;
+      if (!activeCuts()[Number(index)]) return false;
+      setCutImage(Number(index), dataUrl);
+      return true;
+    },
     nle: function () { ensureNLE(); return window.ShortsNLE; },
     version: C.VERSION
   };

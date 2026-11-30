@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>개인정보 처리방침 — 원탭 숏폼 스튜디오</title>
-<meta name="description" content="원탭 숏폼 스튜디오의 개인정보 처리방침. 무료 모드는 서버 전송 없이 브라우저에서만 동작하고, Pro 키는 탭의 sessionStorage에만 저장됩니다." />
+<meta name="description" content="원탭 숏폼 스튜디오의 개인정보 처리방침. 무료 모드는 서버 전송 없이 브라우저에서만 동작하고, Pro 키는 탭의 sessionStorage에, 시네마 탭의 내 키(Muapi·fal.ai·OpenAI)는 이 브라우저의 localStorage에만 저장됩니다." />
 <meta name="theme-color" content="#06070B" />
 <meta name="color-scheme" content="dark light" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -63,7 +63,9 @@
     <tr><th>항목</th><th>목적</th><th>저장 위치·기간</th></tr>
     <tr><td>주제·대본·컷 문장·테마 설정·색보정 값·타임라인 분할/자막</td><td>스토리보드·타임라인 유지, 새로고침 후 복원</td><td>이 브라우저의 localStorage · 직접 비울 때까지</td></tr>
     <tr><td>업로드한 사진·영상에서 뽑은 프레임</td><td>영상 배경으로 사용</td><td>localStorage(용량 초과 시 제외) · 직접 비울 때까지</td></tr>
-    <tr><td>Pro API 키</td><td>사용자가 연결한 제공자 호출</td><td>이 탭의 sessionStorage · 탭을 닫으면 삭제</td></tr>
+    <tr><td>Pro API 키(OpenAI·Gemini·Claude·자체 서버)</td><td>사용자가 연결한 제공자 호출</td><td>이 탭의 sessionStorage · 탭을 닫으면 삭제</td></tr>
+    <tr><td>시네마 BYOK 키(Muapi·fal.ai·OpenAI)</td><td>시네마 탭의 테스트 이미지 생성</td><td>이 브라우저의 localStorage · ‘키 지우기’를 누르거나 저장소를 비울 때까지</td></tr>
+    <tr><td>시네마 샷 설정·비율</td><td>마지막 선택값 복원</td><td>이 브라우저의 localStorage · 직접 비울 때까지</td></tr>
     <tr><td>Pro 성우 음성(TTS)</td><td>컷 길이·자막 타이밍 계산과 영상 합성</td><td>브라우저 메모리에서만 해독 · 저장하지 않음(새로고침 시 사라짐)</td></tr>
     <tr><td>완성된 영상·자막·PNG</td><td>사용자 기기로 저장</td><td>브라우저 메모리에서 생성 후 즉시 다운로드 · 서버 저장 없음</td></tr>
   </table>
@@ -74,6 +76,10 @@
   <p>무료 모드의 성우 미리듣기는 기기의 음성 엔진(브라우저 speechSynthesis)을 쓰며 서버로 가지 않습니다. 이 소리는 미리듣기 전용이라 .webm 영상 파일에는 녹음되지 않습니다.</p>
 
   <p><strong>무료 AI 대본 맛보기(선택).</strong> 무료 모드에서 '무료 AI 대본 맛보기'를 누를 때만 주제·말투·플랫폼이 프롬프트로 전송됩니다. 무료 체험은 Cloudflare Workers로 운영하는 무료 체험 서버를 거쳐 외부 AI 제공자(Cloudflare Workers AI, 필요하면 Google Gemini·Groq)로 전송됩니다. 서버는 프롬프트와 응답 본문을 저장하지 않고, 방문자 구분용 해시값과 그날의 사용 횟수만 남깁니다(7일 뒤 삭제). 하루 무료 횟수는 브라우저당 5회이며, 다 쓰면 안내와 함께 내 키 연결로 넘깁니다. 이 버튼을 쓰지 않으면 서버로 나가는 내용은 없습니다. 영상·사진·음성 파일은 어느 경우에도 전송되지 않습니다.</p>
+
+  <h2>2-B. 시네마 탭의 내 키(BYOK)</h2>
+  <p>시네마 탭의 프롬프트 빌더는 키 없이 100% 동작하며 외부 요청이 0건입니다. 사용자가 Muapi·fal.ai·OpenAI 키를 직접 넣고 ‘테스트 이미지 생성’을 누를 때만, 만들어진 영문 프롬프트와 비율이 그 제공자에게 브라우저에서 직접 전송됩니다. 키는 서버로 가지 않고 이 브라우저의 localStorage에만 저장되며, ‘키 지우기’로 언제든 지울 수 있습니다. 이 앱은 생성된 이미지와 프롬프트를 서버에 저장하지 않습니다.</p>
+  <p>생성 이미지를 ‘컷에 넣기’로 적용하면 그 이미지는 프로젝트 데이터(localStorage)에 들어가 새로고침 후에도 남습니다.</p>
 
   <h2>3. Pro 기능을 연결했을 때</h2>
   <p>사용자가 직접 API 키를 넣고 연결한 경우에만, 버튼을 누른 순간 아래 내용이 해당 제공자에게 전송됩니다.</p>
