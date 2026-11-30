@@ -355,6 +355,7 @@
           }
         : null,
       narrationMs: Number(data.narrationMs) > 0 ? Math.round(clamp(data.narrationMs, 0, 60000)) : 0,
+      cinemaPrompt: clean(data.cinemaPrompt || '', 600),
       voice: null
     };
   }
@@ -469,7 +470,8 @@
         imageName: found.imageName,
         aiImage: !!found.aiImage,
         visual: found.visual || null,
-        narrationMs: Number(found.narrationMs) || 0
+        narrationMs: Number(found.narrationMs) || 0,
+        cinemaPrompt: found.cinemaPrompt || ''
       }, i));
     }
     return out;
@@ -693,6 +695,16 @@
 
   function buildImagePrompt(cut, project) {
     var theme = themeById((project && project.theme) || 'editorial');
+    // 시네마 탭에서 심은 프롬프트가 있으면 그 샷 설정을 그대로 쓴다.
+    var cinema = clean(cut.cinemaPrompt || '', 600);
+    if (cinema) {
+      return [
+        'Vertical 9:16 short-form video background image, 1080x1920.',
+        cinema,
+        'Composition: keep the upper third and lower third visually calm for large Korean subtitles; main subject off-center.',
+        'No text, no letters, no logos, no watermarks.'
+      ].join(' ');
+    }
     var mood = {
       editorial: 'warm cream paper texture, editorial photography, soft natural window light, muted terracotta accents, film grain',
       midnight: 'cinematic low-key lighting, warm amber highlights, deep shadows, anamorphic film still',
@@ -889,7 +901,8 @@
         image: typeof c.image === 'string' && c.image.slice(0, 12) === 'data:image' && c.image.length < 700000 ? c.image : null,
         imageName: c.imageName || '', aiImage: !!c.aiImage,
         visual: c.visual ? { id: c.visual.id, label: c.visual.label, seed: c.visual.seed, stat: c.visual.stat || null, source: 'auto' } : null,
-        narrationMs: Number(c.narrationMs) > 0 ? Math.round(c.narrationMs) : 0
+        narrationMs: Number(c.narrationMs) > 0 ? Math.round(c.narrationMs) : 0,
+        cinemaPrompt: clean(c.cinemaPrompt || '', 600)
       };
     });
     return base;

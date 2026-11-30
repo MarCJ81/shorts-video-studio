@@ -36,6 +36,7 @@
     <nav class="tabs" role="tablist" aria-label="주요 화면">
       <button class="tab is-active" role="tab" aria-selected="true" aria-controls="view-board" id="tab-board" data-tab="board">스토리보드</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="view-studio" id="tab-studio" data-tab="studio">영상 스튜디오</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="view-cinema" id="tab-cinema" data-tab="cinema">시네마</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="view-pro" id="tab-pro" data-tab="pro">Pro 연결</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="view-guide" id="tab-guide" data-tab="guide">가이드</button>
     </nav>
@@ -443,6 +444,132 @@
   </section>
 
   <!-- ══════════════ Pro 연결 ══════════════ -->
+  <!-- ══════════════ 시네마 프롬프트 ══════════════ -->
+  <section class="view" id="view-cinema" role="tabpanel" aria-labelledby="tab-cinema" hidden>
+    <div class="page-head">
+      <div>
+        <p class="kicker">CINEMA · PROMPT BUILDER</p>
+        <h1>카메라·렌즈·조리개로, <em>시네마 프롬프트.</em></h1>
+        <p class="lead">바디·렌즈·초점거리·조리개·조명·무드만 고르면 영문·한글 시네마틱 프롬프트가 바로 나옵니다. 복사해서 어떤 이미지·영상 모델에든 붙여 넣으세요. 내 키를 넣으면 이 브라우저에서 테스트 생성까지 됩니다.</p>
+      </div>
+      <div class="cin-badge">
+        <span class="live-dot" aria-hidden="true"></span>
+        <div><b>키 없이 100%</b><small id="cin-count">6종 바디 · 11종 렌즈 · 초점거리 8단 · 조리개 7단</small></div>
+      </div>
+    </div>
+
+    <div class="cinema-grid">
+      <section class="panel cin-controls" aria-label="카메라 설정">
+        <div class="step">
+          <div class="step-head"><span class="step-no">01</span><h2>카메라 바디</h2><span class="counter">6종</span></div>
+          <div class="cin-chips" id="cin-cameras"></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">02</span><h2>렌즈</h2><span class="counter">11종</span></div>
+          <div class="cin-chips" id="cin-lenses"></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">03</span><h2>초점거리</h2><span class="counter">8~85mm</span></div>
+          <div class="cin-mms" id="cin-focals"></div>
+          <p class="cin-hint">낮을수록 넓게, 높을수록 배경을 압축합니다.</p>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">04</span><h2>조리개</h2><span class="counter">f/1.4~f/11</span></div>
+          <div class="cin-aps" id="cin-apertures"></div>
+          <p class="cin-hint">f/1.4는 배경을 완전히 날리고, f/11은 앞뒤를 또렷하게 담습니다.</p>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">05</span><h2>조명</h2><span class="counter">8종</span></div>
+          <div class="cin-chips" id="cin-lights"></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">06</span><h2>무드</h2><span class="counter">6종</span></div>
+          <div class="cin-chips" id="cin-moods"></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-no">07</span><h2>화면 비율</h2><span class="counter">5종</span></div>
+          <div class="cin-ratios" id="cin-ratios"></div>
+        </div>
+      </section>
+
+      <section class="panel cin-preview" aria-label="시네마 프롬프트">
+        <div class="cin-frame-wrap">
+          <div class="cin-frame" id="cin-frame">
+            <span class="cin-frame-tag" id="cin-frame-tag">9:16 · 35mm · f/2</span>
+            <span class="cin-frame-sub" id="cin-frame-sub">골든아워 역광 / 웅장한 서사</span>
+            <i class="cin-corner tl" aria-hidden="true"></i><i class="cin-corner tr" aria-hidden="true"></i>
+            <i class="cin-corner bl" aria-hidden="true"></i><i class="cin-corner br" aria-hidden="true"></i>
+          </div>
+          <div class="cin-summary" id="cin-summary"></div>
+        </div>
+
+        <label class="field"><span>장면 설명</span>
+          <textarea id="cin-subject" class="input area" rows="2" maxlength="220" placeholder="예) 비 오는 밤, 편의점 앞에 서 있는 20대 / A barista pouring latte art at dawn"></textarea>
+        </label>
+        <div class="cin-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cin-seed-script">스토리보드 문장 가져오기</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-cin-random>랜덤 샷</button>
+        </div>
+        <p class="cin-look-note" id="cin-look-note"></p>
+
+        <div class="cin-prompt">
+          <div class="cin-prompt-head"><span class="mono-label">EN PROMPT</span>
+            <button type="button" class="link-btn" id="btn-cin-copy-en">복사</button>
+          </div>
+          <textarea id="cin-prompt-en" class="cin-prompt-box" rows="5" readonly spellcheck="false" aria-label="영문 시네마 프롬프트"></textarea>
+        </div>
+        <div class="cin-prompt">
+          <div class="cin-prompt-head"><span class="mono-label">KO PROMPT</span>
+            <button type="button" class="link-btn" id="btn-cin-copy-ko">복사</button>
+          </div>
+          <textarea id="cin-prompt-ko" class="cin-prompt-box" rows="4" readonly spellcheck="false" aria-label="한글 시네마 프롬프트"></textarea>
+        </div>
+
+        <div class="cin-apply">
+          <label class="field"><span>컷에 심기</span><select id="cin-cut-pick" class="input select"></select></label>
+          <button type="button" class="btn btn-primary" id="btn-cin-apply">프롬프트 심기</button>
+        </div>
+        <p class="status" id="cin-apply-status" aria-live="polite"></p>
+        <p class="cin-free-note" id="cin-free-note">무료: 키 없이 프롬프트까지. 아래에 키를 넣으면 이 브라우저에서 바로 생성합니다.</p>
+      </section>
+
+      <section class="panel cin-byok" aria-label="내 키로 테스트 생성">
+        <div class="step-head"><span class="step-no">PRO</span><h2>내 키로 테스트 생성 (BYOK)</h2><span class="counter">localStorage</span></div>
+        <div class="cin-providers" id="cin-providers" role="radiogroup" aria-label="이미지 제공자"></div>
+        <p class="cin-provider-note" id="cin-provider-note"></p>
+
+        <div class="cin-keyrow">
+          <label class="field"><span>API 키</span>
+            <input id="cin-key" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="API 키 붙여넣기" />
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cin-reveal">보기</button>
+          <button type="button" class="link-btn muted" id="btn-cin-forget" hidden>키 지우기</button>
+        </div>
+        <div class="key-state" id="cin-key-state" hidden></div>
+
+        <label class="field"><span>이미지 모델</span>
+          <input id="cin-model" class="input" type="text" maxlength="120" placeholder="모델 이름" />
+        </label>
+
+        <div class="cin-gen">
+          <button type="button" class="btn btn-primary" id="btn-cin-generate">테스트 이미지 생성</button>
+          <p class="status" id="cin-gen-status" aria-live="polite"></p>
+        </div>
+
+        <div class="cin-result" id="cin-result" hidden></div>
+
+        <div class="privacy-box">
+          <h3>무엇이 전송되나요</h3>
+          <ul>
+            <li>생성 요청: 만들어진 영문 프롬프트와 비율</li>
+            <li>받는 곳: 내가 고른 제공자(Muapi · fal.ai · OpenAI)에만 직접</li>
+          </ul>
+          <p>키는 이 브라우저 localStorage에만 저장하고 서버로 보내지 않습니다. 이 기기를 같이 쓰면 “키 지우기”를 누르세요.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
   <section class="view" id="view-pro" role="tabpanel" aria-labelledby="tab-pro" hidden>
     <div class="page-head">
       <div>
@@ -493,6 +620,7 @@
           <span class="badge-lock">sessionStorage · 탭 닫으면 삭제</span>
         </div>
         <p class="pro-note" id="pro-note"></p>
+        <p class="pro-note" id="cinema-link-note">이미지 생성 키(Muapi·fal.ai)는 시네마 탭에서 프롬프트와 함께 바로 테스트할 수 있습니다. <button type="button" class="link-btn" data-goto="cinema">시네마 탭 열기 →</button></p>
 
         <div class="privacy-box">
           <h3>무엇이 전송되나요</h3>
@@ -716,6 +844,7 @@
 <script src="core.js"></script>
 <script src="render.js"></script>
 <script src="pro.js"></script>
+<script src="cinema.js"></script>
 <script src="engines/free-ai.js"></script>
 <script src="nle.js"></script>
 <script src="app.js"></script>

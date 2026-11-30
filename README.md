@@ -7,6 +7,7 @@
 - 무료 모드: API 키·서버 없이 100% 동작. 대본 분배, 컷별 **자동 비주얼(그래픽 일러스트)**, 테마 6종, NLE 타임라인, 색보정, 자막, 배경음 합성, 영상 녹화가 모두 브라우저 안에서 끝납니다. 브라우저 음성으로 **무료 미리듣기**와 **발화 속도 기반 타이밍**도 쓸 수 있습니다.
 - Pro 모드(선택): OpenAI · Google Gemini · Anthropic Claude · 자체 API 서버를 연결하면 **AI 대본 · AI 컷 이미지(5컷 일괄) · AI 성우**에 더해, 성우 음성의 **실제 길이에 컷·타임라인·자막을 1:1 자동 싱크**하고 그 음성을 미리보기와 `.webm`에 **믹싱해 녹음**합니다. 스웜 자동 편집도 실제 API 응답으로 타임라인을 채웁니다.
 - **⚡ AI 원클릭 자동 완성**: 대본 → 비주얼(Pro면 AI 이미지 5컷) → 성우 음성(Pro) → 자막 싱크를 버튼 한 번으로 순서대로 돌립니다.
+- **🎬 시네마 프롬프트 빌더 + BYOK**: 카메라 바디 6 · 렌즈 11 · 초점거리 8~85mm · 조리개 f/1.4~f/11 · 조명 8 · 무드 6을 고르면 영문/한글 시네마틱 프롬프트가 바로 나옵니다. 한 번에 복사하거나 스토리보드 컷에 심어 기존 ‘AI 컷 이미지’가 그 샷 설정으로 장면을 만들게 합니다. 내 Muapi·fal.ai·OpenAI 키를 넣으면 이 브라우저에서 테스트 생성 → 컷에 바로 넣기까지 됩니다(키는 localStorage에만, 서버 전송 없음).
 
 정적 파일만으로 돌아가며, GitHub Pages 같은 곳에 그대로 올릴 수 있습니다.
 
@@ -194,11 +195,38 @@ GET {base}/health
   → 200 (연결 확인용, 선택)
 ```
 
+## 7-B. 시네마 프롬프트 빌더 + BYOK
+
+**무료(키 0)** — `#view-cinema` 탭.
+
+| 단계 | 값 |
+|---|---|
+| 카메라 바디 6 | Modular 8K · Full-Frame Cine · Grand Format 70mm · Studio S35 · Classic 16mm · Premium Large Format |
+| 렌즈 11 | Tilt · Compact/Classic Anamorphic · Macro · 70s Prime · Modern Prime · Warm Prime · Swirl Bokeh · Vintage · Halation · Clinical Sharp |
+| 초점거리 8단 | 8 · 14 · 18 · 24 · 28 · 35 · 50 · 85mm (원근/압축 설명 포함) |
+| 조리개 7단 | f/1.4 · f/2 · f/2.8 · f/4 · f/5.6 · f/8 · f/11 (심도 설명 포함) |
+| 조명 8 · 무드 6 | 골든아워 역광, 블루아워, 소프트박스, 키아로스쿠로, 네온, 실내광, 흐린 확산광, 볼류메트릭 / 웅장·고요·긴장·포근·몽환·다큐 |
+| 비율 5 | 9:16 · 16:9 · 4:5 · 1:1 · 21:9 |
+
+- 결과물: **EN PROMPT**(생성 모델에 그대로 붙여 넣는 문장) + **KO PROMPT**(같은 샷의 한국어 설명). 각각 원클릭 복사.
+- **컷에 심기**: 만든 프롬프트를 스토리보드 1~5컷에 저장하면, 그 컷의 ‘AI 컷 이미지’가 `core.buildImagePrompt()`에서 이 프롬프트를 그대로 씁니다(9:16·자막 여백 지시만 자동으로 붙음). 컷 카드에 `🎬 시네마` 칩이 표시됩니다.
+- **장면 설명**은 한글도 됩니다. 비우면 “장면의 주인공”으로 문장이 완성됩니다.
+- 카메라 컨트롤 구성은 MIT 라이선스 [`Anil-matcha/Open-Generative-AI`](https://github.com/Anil-matcha/Open-Generative-AI)의 Cinema Studio를 참고해 이 앱의 다크 글래스 UI로 새로 구현했습니다(코드 복사 아님).
+
+**BYOK(선택)** — 같은 탭 아래.
+
+- 제공자: **fal.ai**(`fal.run` 직접 호출, 브라우저 CORS 확인됨) · **OpenAI**(`gpt-image-1`/`dall-e-3`) · **Muapi.ai**.
+- 키는 이 브라우저 `localStorage`(`shorts-video-studio.cinema.v1`)에만 저장하고 앱 서버로 보내지 않습니다. ‘키 지우기’로 즉시 삭제.
+- 생성 → 미리보기 → **컷에 넣기**(1080×1920 이내 JPEG로 줄여 적용) 또는 내려받기.
+- 키가 없으면 프롬프트 빌더만 무료로 동작하며 외부 요청은 0건입니다.
+- Muapi는 서버가 브라우저 직접 호출(CORS)을 막는 경우가 있어, 그때는 안내 문구와 함께 실패합니다. 그 경우 fal.ai를 쓰세요.
+
 ## 8. 보안·개인정보
 
 - 무료 모드에서는 외부 요청이 0건입니다. 폰트·스킨·엔진까지 앱에 포함되어 있습니다.
 - 업로드한 사진·영상은 브라우저 메모리와 localStorage에만 남습니다(영상에는 그대로 사용).
 - Pro 키는 `sessionStorage`에만. localStorage·쿠키·서버로 보내지 않습니다.
+- 시네마 BYOK 키(Muapi·fal.ai·OpenAI)는 사용자가 직접 넣은 경우에만 `localStorage`에 저장되고, ‘테스트 이미지 생성’을 누를 때 고른 제공자에게 브라우저에서 직접 전송됩니다. 앱 서버는 관여하지 않습니다.
 - Pro 요청에는 대본 주제·톤·장면 설명·내레이션 문장만 들어갑니다.
 - 자세한 내용은 `privacy.html`.
 
@@ -217,3 +245,4 @@ GET {base}/health
 - 폰트: IBM Plex Sans KR (SIL Open Font License 1.1)
 - 디자인·카피 엔진: `packages/design-ref-engine.js`, `packages/copy-psych-engine.js` (저장소 내부 자산)
 - 배경음: Web Audio API로 실시간 합성. 외부 음원을 쓰지 않습니다.
+- 시네마 컨트롤 구성 참고: [Anil-matcha/Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI) (MIT). 카메라·렌즈·조리개 어휘와 조합 방식을 참고했고 구현은 이 저장소의 `cinema.js`입니다.
