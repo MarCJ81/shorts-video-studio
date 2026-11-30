@@ -1889,7 +1889,9 @@ html[data-theme="light"] .nle-panel { background: #fff; box-shadow: 0 18px 40px 
   .cin-mms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cin-aps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cin-summary { grid-template-columns: 1fr; }
-  .cin-frame { height: 150px; width: calc(150px * var(--cin-w) / var(--cin-h)); }
+  .cin-frame { height: auto; aspect-ratio: var(--cin-ar); width: min(100%, calc(230px * var(--cin-w) / var(--cin-h))); }
+  .cin-frame-tag { font-size: 8.5px; white-space: nowrap; letter-spacing: 0.02em; }
+  .cin-frame-sub { font-size: 9px; }
   .cin-provider-note { font-size: 11px; }
   .cut-cinema { font-size: 8px; padding: 1px 5px; }
 }
